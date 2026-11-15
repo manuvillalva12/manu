@@ -268,6 +268,13 @@ cómo.
 - El terreno, por tramos de 64 m en coordenadas del camino: filas a lo largo y columnas de borde a borde, más
   juntas cerca del camino. El cauce, las orillas y las colinas salen de una sola función del costado `h(u)` más
   ruido. Se arma un tramo por cuadro adelante y se borra lo de atrás; árboles y piedras, instanciados por tramo.
+- Zonas (bosque, otoño, cañón) cada tantos metros: una paleta y una lista de plantas por zona; cada planta elige su
+  tipo según la zona donde cae, así los bordes se mezclan solos. Cascadas: el nivel del agua baja de golpe en una
+  muestra del camino; el terreno y el agua se corren con ese nivel, y el jugador guarda su alto sobre el agua (al
+  bajar el nivel queda en el aire y cae). Contarla una sola vez por caída: el nivel baja de a poco en esos 2 m.
+- Plantas instanciadas: lo chico cuesta caro. Una flor o un helecho hecho de esferas de 8×8 multiplicado por cientos
+  pasa los cientos de miles de triángulos; usar 4 a 6 segmentos y menos pasto en la calidad baja. Medir con
+  `renderer.info`.
 - `clone()` de three r128 copia `userData` como texto: las referencias a partes (alas, mandíbulas) se pierden en
   la copia. Ponerles `name` y buscarlas después de clonar.
 - Cámara de tercera persona por encima del hombro: si el personaje tiene algo grande atrás (una cola), inclinarlo
