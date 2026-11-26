@@ -55,6 +55,8 @@ if (process.env.PASOS) {
     let pend = [], t = 0;
     window.__manual = false;
     window.requestAnimationFrame = cb => { if (window.__manual) { pend.push(cb); return 0; } return r0(cb); };
+    /* al volver a tiempo real, los cuadros que quedaron pedidos se mandan al requestAnimationFrame de verdad (si no, el juego queda congelado) */
+    window.__soltar = () => { window.__manual = false; const l = pend; pend = []; for (const cb of l) r0(cb); };
     window.__paso = (n, ms) => {
       if (!t) t = performance.now();
       const a = performance.now();
@@ -85,7 +87,7 @@ const h = {
   esperar: ms => p.waitForTimeout(ms),
   ev: (fn, arg) => p.evaluate(fn, arg),
   paso: (n, ms) => p.evaluate(([n, ms]) => window.__paso(n, ms), [n, ms]),
-  manual: async on => { await p.evaluate(v => { window.__manual = v; }, on); if (on) await p.waitForTimeout(300); },
+  manual: async on => { await p.evaluate(v => { if (v) window.__manual = true; else window.__soltar(); }, on); if (on) await p.waitForTimeout(300); },
   tocar: async q => (typeof q === 'string' ? p.tap(q) : p.touchscreen.tap(q.x, q.y)),
   foto: async nombre => {
     const f = path.join(fotos, nombre + '.png');

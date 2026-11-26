@@ -53,6 +53,8 @@ cómo.
   `h.paso(n, 8.33)` simula 120 Hz). No esperar con `h.esperar` ni usar `p.tap`. RTX puede tardar ~10 s
   por cuadro hasta en el menú: una cinemática entera no entra; si su cuadro depende sólo de su reloj,
   saltar el reloj a cada momento y sacar un cuadro (o `h.paso(n, 50)`, cuadros largos).
+  `h.manual(false)` vuelve a tiempo real y suelta los cuadros pedidos (antes quedaban colgados y el juego se
+  congelaba: un analizador de audio medía cero). Después de un toque de verdad, `h.paso(2)` antes de buscar botones.
 - Cámara que sigue algo que avanza parejo: no con un `lerp` exponencial de la posición (con cuadros desparejos atrasa
   distinto en cada cuadro y la moto "va y viene" contra la cámara). Atraso = velocidad suavizada / k, y lo que se suaviza
   es dónde se ubica la cámara alrededor de ese punto. Medirlo con `h.paso(1, ms)` alternando 12 y 22 ms. Ojo también con
@@ -279,6 +281,28 @@ cómo.
   la copia. Ponerles `name` y buscarlas después de clonar.
 - Cámara de tercera persona por encima del hombro: si el personaje tiene algo grande atrás (una cola), inclinarlo
   hacia el lado contrario de la cámara, así se ve la cabeza.
+
+## Autos y mundos abiertos con rampas
+- Física por rayos a 240 Hz: un rayo por rueda a lo largo del "abajo" del auto (bisección contra la función de altura),
+  resorte + amortiguador sobre la normal del suelo, y la cubierta con deslizamiento lateral `-vs·µN/(α·max(|vl|,4))`
+  recortado por el círculo de fricción. Carrocería: 15 puntos contra el suelo con la normal **de cada punto** (con la
+  normal del centro, la trompa que roza una rampa empuja para arriba y el auto sale parado de cola).
+- Sólidos (casas, postes, cardones, rampas de costado) en 2D: rectángulo del auto contra círculo o caja (ejes
+  separados), sólo si se cruzan en altura; las rampas y techos cuentan como piso para la rueda sólo si se viene de
+  arriba (`suelo(x, z, yRef)`).
+- En el aire, asistencias que no se notan: sin palanca, el morro sigue la trayectoria (escalado por cuánto mira
+  hacia donde va) y el rolido se nivela fuerte cerca de derecho; el giro con freno de mano, sobre el eje vertical del
+  mundo; al tocar el piso, un tercio de la velocidad de giro y 0,35 s de menos agarre lateral (no se tropieza).
+- Rampas de tonel: no ponerlas en fila en el mismo carril (se aterriza sobre la siguiente) ni con la carrera de
+  impulso sobre una loma (salta antes). Probar cada rampa con un bot: velocidad de llegada, palanca a favor del giro
+  y soltarla antes de completar la vuelta, como haría alguien; anotar aire, alto, orientación al caer y trucos.
+- En las pruebas, la palanca simulada se pisa **después** de leer los controles (envolver la función que lee la
+  entrada, no el dibujo).
+- three r128 aplica el tono (ACES) aunque se dibuje a una textura: para un posprocesado (RTX), guardar la textura en
+  sRGB (`rt.texture.encoding = sRGBEncoding`) y así la niebla y el cielo quedan iguales que en pantalla; las pasadas
+  de brillo y viñeta, con `toneMapped: false` y sin codificar de nuevo.
+- La niebla de r128 se mezcla después de codificar: su color va en sRGB (el horizonte con el ACES pasado a mano) y un
+  poco más oscuro y azul que el cielo, así las montañas lejanas se leen como montañas y no como una pared clara.
 
 ## Online sin servidor propio
 - Broker MQTT público como "correo" (mqtt.js dentro del HTML). Sala = un mundo, y el **número de
